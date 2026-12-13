@@ -7,7 +7,7 @@ import '../../../../../app/router/app_routes.dart';
 import '../../../../../core/constants/colors.dart';
 import '../../../../../core/theme/light_theme.dart';
 import '../../../../../core/utils/awesome_snackbar_extensions.dart';
-import '../../view_models/otp_verification_view_model.dart';
+import '../../../providers/auth_providers.dart';
 import '../widgets/common/grid_background_painter.dart';
 import '../widgets/common/technical_corner_marks.dart';
 import '../widgets/otp/otp_app_bar.dart';
@@ -35,14 +35,16 @@ class OtpVerificationScreen extends ConsumerWidget {
     ref.listen(otpVerificationNotifierProvider, (previous, next) {
       if (next.error != null && previous?.error != next.error) {
         context.showErrorSnackbar(next.error!);
+      } else if (next.resendSuccess && previous?.resendSuccess != true) {
+        context.showWarningSnackbar('تمت إعادة بدء معاينة الرمز محليًا');
       } else if (next.isSuccess && previous?.isSuccess != true) {
         context.showSuccessSnackbar('نجحت معاينة التحقق المحلية');
-        GoRouter.maybeOf(context)?.go(AppRoutes.login);
+        context.go(AppRoutes.login);
       }
     });
 
-    final isSubmitting = ref.watch(
-      otpVerificationNotifierProvider.select((s) => s.isSubmitting),
+    final isBusy = ref.watch(
+      otpVerificationNotifierProvider.select((s) => s.isBusy),
     );
     final isSuccess = ref.watch(
       otpVerificationNotifierProvider.select((s) => s.isSuccess),
@@ -94,7 +96,7 @@ class OtpVerificationScreen extends ConsumerWidget {
                               const Gutter(),
                               OtpInputCard(
                                 code: code,
-                                enabled: !isSubmitting && !isSuccess,
+                                enabled: !isBusy && !isSuccess,
                               ),
                               const Gutter(scaleFactor: 1.25),
                               const OtpSubmitButton(),

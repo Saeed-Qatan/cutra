@@ -6,6 +6,12 @@ class OtpVerificationState {
   /// Whether verification submission is in progress.
   final bool isSubmitting;
 
+  /// Whether a code resend request is in progress.
+  final bool isResending;
+
+  /// Whether the last resend request succeeded.
+  final bool resendSuccess;
+
   /// Whether the code was verified successfully.
   final bool isSuccess;
 
@@ -18,6 +24,8 @@ class OtpVerificationState {
   const OtpVerificationState({
     this.code = '',
     this.isSubmitting = false,
+    this.isResending = false,
+    this.resendSuccess = false,
     this.isSuccess = false,
     this.error,
     this.resendCountdown = 105,
@@ -29,13 +37,18 @@ class OtpVerificationState {
   /// Whether all 6 digits have been supplied.
   bool get isComplete => code.length == maxDigits;
 
+  /// Whether an async verification or resend operation is running.
+  bool get isBusy => isSubmitting || isResending;
+
   /// Whether resending the code is currently allowed.
-  bool get canResend => resendCountdown <= 0 && !isSubmitting;
+  bool get canResend => resendCountdown <= 0 && !isBusy && !isSuccess;
 
   /// Creates a copy of this state with optionally replaced fields.
   OtpVerificationState copyWith({
     String? code,
     bool? isSubmitting,
+    bool? isResending,
+    bool? resendSuccess,
     bool? isSuccess,
     String? error,
     bool clearError = false,
@@ -44,6 +57,8 @@ class OtpVerificationState {
     return OtpVerificationState(
       code: code ?? this.code,
       isSubmitting: isSubmitting ?? this.isSubmitting,
+      isResending: isResending ?? this.isResending,
+      resendSuccess: resendSuccess ?? this.resendSuccess,
       isSuccess: isSuccess ?? this.isSuccess,
       error: clearError ? null : (error ?? this.error),
       resendCountdown: resendCountdown ?? this.resendCountdown,
@@ -57,11 +72,20 @@ class OtpVerificationState {
           runtimeType == other.runtimeType &&
           code == other.code &&
           isSubmitting == other.isSubmitting &&
+          isResending == other.isResending &&
+          resendSuccess == other.resendSuccess &&
           isSuccess == other.isSuccess &&
           error == other.error &&
           resendCountdown == other.resendCountdown;
 
   @override
-  int get hashCode =>
-      Object.hash(code, isSubmitting, isSuccess, error, resendCountdown);
+  int get hashCode => Object.hash(
+    code,
+    isSubmitting,
+    isResending,
+    resendSuccess,
+    isSuccess,
+    error,
+    resendCountdown,
+  );
 }

@@ -3,7 +3,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gap/gap.dart';
 
 import '../../../../../../core/constants/app_assets.dart';
-import '../../../../../../core/constants/colors.dart';
 
 /// Branding header block specific to the Login page.
 class LoginIdentity extends StatelessWidget {
@@ -11,25 +10,26 @@ class LoginIdentity extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const metadata = TextStyle(
+    final colors = Theme.of(context).colorScheme;
+    final metadata = TextStyle(
       fontFamily: 'monospace',
       fontSize: 11,
-      color: Color(0xFF8E8E8E),
+      color: colors.onSurfaceVariant,
     );
     return Column(
       children: [
         Container(
           padding: const EdgeInsets.only(top: 8, bottom: 12),
-          decoration: const BoxDecoration(
-            border: Border(bottom: BorderSide(color: Color(0xFFE5E5E5))),
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: colors.outlineVariant)),
           ),
-          child: const Row(
+          child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  SizedBox.square(
+                  const SizedBox.square(
                     dimension: 6,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
@@ -38,7 +38,7 @@ class LoginIdentity extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Gap(6),
+                  const Gap(6),
                   Text('AUTH-PORTAL', style: metadata),
                 ],
               ),
@@ -50,9 +50,9 @@ class LoginIdentity extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
-            color: AppColors.white,
+            color: colors.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE5E5E5)),
+            border: Border.all(color: colors.outlineVariant),
           ),
           child: SvgPicture.asset(
             AppAssets.appIcon,
@@ -62,20 +62,20 @@ class LoginIdentity extends StatelessWidget {
           ),
         ),
         const Gap(8),
-        const Text(
+        Text(
           'Cutra',
           style: TextStyle(
             fontFamily: 'Manrope',
             fontSize: 22,
             fontWeight: FontWeight.w700,
-            color: AppColors.ink,
+            color: colors.onSurface,
           ),
         ),
         const Gap(6),
-        const SizedBox(
+        SizedBox(
           width: 24,
           height: 2,
-          child: ColoredBox(color: Color(0xFFE5E5E5)),
+          child: ColoredBox(color: colors.outlineVariant),
         ),
       ],
     );

@@ -2,20 +2,24 @@ import 'package:flutter/material.dart';
 
 /// Shared corner marks used across Auth screens (Splash, Login, etc.).
 class TechnicalCornerMarks extends StatelessWidget {
-  const TechnicalCornerMarks({super.key});
+  final Color color;
+
+  const TechnicalCornerMarks({
+    super.key,
+    this.color = const Color(0x33111111),
+  });
 
   @override
   Widget build(BuildContext context) {
     const size = 12.0;
     const padding = 24.0;
-    const color = Color(0x33111111);
 
     return Positioned.fill(
       child: IgnorePointer(
         child: Padding(
           padding: const EdgeInsets.all(padding),
           child: Stack(
-            children: const [
+            children: [
               Positioned(
                 top: 0,
                 right: 0,

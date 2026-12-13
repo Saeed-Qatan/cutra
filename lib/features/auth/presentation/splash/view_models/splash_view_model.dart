@@ -2,10 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-final splashViewModelProvider = NotifierProvider<SplashViewModel, bool>(
-  SplashViewModel.new,
-);
-
 /// Manages the five-second Splash display timer.
 ///
 /// Exposes [start] to begin the countdown after the first frame.

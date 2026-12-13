@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../../core/utils/app_validators.dart';
+import '../../../../core/utils/app_validators.dart';
 
 /// Presentation state for the password recovery e-mail form.
 class PasswordRecoveryState {
@@ -31,12 +31,6 @@ class PasswordRecoveryState {
       Object.hash(isSubmitting, isSuccess, error, recipientEmail);
 }
 
-final passwordRecoveryViewModelProvider =
-    NotifierProvider.autoDispose<
-      PasswordRecoveryViewModel,
-      PasswordRecoveryState
-    >(PasswordRecoveryViewModel.new);
-
 /// Coordinates the single-step password recovery e-mail form.
 ///
 /// No real API call is made; validates the e-mail locally and
@@ -60,7 +54,7 @@ class PasswordRecoveryViewModel extends Notifier<PasswordRecoveryState> {
       return;
     }
 
-    final normalizedEmail = email.trim();
+    final normalizedEmail = email.trim().toLowerCase();
     state = PasswordRecoveryState(
       isSubmitting: true,
       recipientEmail: normalizedEmail,

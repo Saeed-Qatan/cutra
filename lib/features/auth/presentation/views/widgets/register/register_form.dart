@@ -34,6 +34,15 @@ class _RegisterFormState extends State<RegisterForm> {
   final _confirmPasswordController = TextEditingController();
   final _fieldFocusNodes = List.generate(6, (_) => FocusNode());
 
+  String? Function(String?) get _workshopValidator =>
+      AppValidators.required('اسم الورشة');
+
+  String? Function(String?) get _addressValidator =>
+      AppValidators.required('عنوان الورشة');
+
+  String? _confirmPasswordValidator(String? value) =>
+      AppValidators.passwordConfirmation(value, _passwordController.text);
+
   @override
   void dispose() {
     _workshopNameController.dispose();
@@ -64,8 +73,10 @@ class _RegisterFormState extends State<RegisterForm> {
             enabled: !widget.isSubmitting,
             controller: _phoneController,
             focusNode: _fieldFocusNodes[1],
+            textDirection: TextDirection.ltr,
             keyboardType: TextInputType.phone,
             textInputAction: TextInputAction.next,
+            autofillHints: const [AutofillHints.telephoneNumber],
             validator: AppValidators.phone,
           ),
           const Gap(10),
@@ -76,8 +87,10 @@ class _RegisterFormState extends State<RegisterForm> {
             enabled: !widget.isSubmitting,
             controller: _emailController,
             focusNode: _fieldFocusNodes[2],
+            textDirection: TextDirection.ltr,
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.next,
+            autofillHints: const [AutofillHints.email],
             validator: AppValidators.email,
           ),
           const Gap(10),
@@ -89,7 +102,7 @@ class _RegisterFormState extends State<RegisterForm> {
             controller: _addressController,
             focusNode: _fieldFocusNodes[3],
             textInputAction: TextInputAction.next,
-            validator: AppValidators.required('عنوان الورشة'),
+            validator: _addressValidator,
           ),
           const Gap(10),
           _buildPasswordsRow(),
@@ -118,42 +131,15 @@ class _RegisterFormState extends State<RegisterForm> {
   }
 
   Widget _buildWorkshopField() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 8,
-          runSpacing: 4,
-          children: const [
-            Text(
-              'اسم الورشة',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-            ),
-            Text(
-              'ACCOUNT_ID',
-              style: TextStyle(
-                fontFamily: 'monospace',
-                fontSize: 10,
-                color: Color(0xFF9CA3AF),
-              ),
-            ),
-          ],
-        ),
-        const Gap(6),
-        CustomTextField(
-          label: 'اسم الورشة',
-          showLabel: false,
-          hintText: 'أدخل اسم الورشة',
-          prefixIcon: Icons.storefront_outlined,
-          enabled: !widget.isSubmitting,
-          controller: _workshopNameController,
-          focusNode: _fieldFocusNodes[0],
-          textInputAction: TextInputAction.next,
-          validator: AppValidators.required('اسم الورشة'),
-        ),
-      ],
+    return CustomTextField(
+      label: 'اسم الورشة',
+      hintText: 'أدخل اسم الورشة',
+      prefixIcon: Icons.storefront_outlined,
+      enabled: !widget.isSubmitting,
+      controller: _workshopNameController,
+      focusNode: _fieldFocusNodes[0],
+      textInputAction: TextInputAction.next,
+      validator: _workshopValidator,
     );
   }
 
@@ -168,6 +154,7 @@ class _RegisterFormState extends State<RegisterForm> {
         controller: _passwordController,
         focusNode: _fieldFocusNodes[4],
         textInputAction: TextInputAction.next,
+        autofillHints: const [AutofillHints.newPassword],
         validator: AppValidators.strongPassword,
       ),
       CustomTextField(
@@ -179,15 +166,15 @@ class _RegisterFormState extends State<RegisterForm> {
         controller: _confirmPasswordController,
         focusNode: _fieldFocusNodes[5],
         textInputAction: TextInputAction.done,
+        autofillHints: const [AutofillHints.newPassword],
         onFieldSubmitted: (_) => _submit(),
-        validator: (val) =>
-            AppValidators.passwordConfirmation(val, _passwordController.text),
+        validator: _confirmPasswordValidator,
       ),
     ];
     return LayoutBuilder(
       builder: (context, constraints) {
         final largeText = MediaQuery.textScalerOf(context).scale(13) > 16;
-        if (constraints.maxWidth < 350 || largeText) {
+        if (constraints.maxWidth < 460 || largeText) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [fields[0], const Gap(10), fields[1]],
@@ -208,26 +195,20 @@ class _RegisterFormState extends State<RegisterForm> {
   Future<void> _submit() async {
     if (widget.isSubmitting) return;
     if (!_formKey.currentState!.validate()) {
-      final validators = <String? Function(String?)>[
-        AppValidators.required('اسم الورشة'),
-        AppValidators.phone,
-        AppValidators.email,
-        AppValidators.required('عنوان الورشة'),
-        AppValidators.strongPassword,
-        (value) =>
-            AppValidators.passwordConfirmation(value, _passwordController.text),
+      final fields = [
+        (_workshopNameController, _fieldFocusNodes[0], _workshopValidator),
+        (_phoneController, _fieldFocusNodes[1], AppValidators.phone),
+        (_emailController, _fieldFocusNodes[2], AppValidators.email),
+        (_addressController, _fieldFocusNodes[3], _addressValidator),
+        (_passwordController, _fieldFocusNodes[4], AppValidators.strongPassword),
+        (
+          _confirmPasswordController,
+          _fieldFocusNodes[5],
+          _confirmPasswordValidator,
+        ),
       ];
-      final controllers = <TextEditingController>[
-        _workshopNameController,
-        _phoneController,
-        _emailController,
-        _addressController,
-        _passwordController,
-        _confirmPasswordController,
-      ];
-      for (var index = 0; index < validators.length; index++) {
-        if (validators[index](controllers[index].text) == null) continue;
-        final node = _fieldFocusNodes[index];
+      for (final (controller, node, validator) in fields) {
+        if (validator(controller.text) == null) continue;
         node.requestFocus();
         final fieldContext = node.context;
         if (fieldContext != null) {

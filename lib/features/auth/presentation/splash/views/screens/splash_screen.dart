@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../view_models/splash_view_model.dart';
+import '../../../../providers/auth_providers.dart';
 import '../../../views/widgets/common/grid_background_painter.dart';
 import '../widgets/splash_footer_indicator.dart';
 import '../widgets/splash_header_bar.dart';
@@ -27,14 +27,25 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final isDark = colorScheme.brightness == Brightness.dark;
+    final gridColor = colorScheme.onSurface.withValues(
+      alpha: isDark ? 0.08 : 0.035,
+    );
+    final cornerColor = colorScheme.onSurface.withValues(
+      alpha: isDark ? 0.32 : 0.20,
+    );
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: colorScheme.surface,
       body: Stack(
         children: [
-          const Positioned.fill(
-            child: CustomPaint(painter: GridBackgroundPainter()),
+          Positioned.fill(
+            child: CustomPaint(
+              painter: GridBackgroundPainter(color: gridColor),
+            ),
           ),
-          const TechnicalCornerMarks(),
+          TechnicalCornerMarks(color: cornerColor),
           const Positioned.fill(child: _SplashContent()),
         ],
       ),

@@ -3,7 +3,7 @@ import 'package:flutter_gutter/flutter_gutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../../core/constants/colors.dart';
-import '../../../view_models/otp_verification_view_model.dart';
+import '../../../../providers/auth_providers.dart';
 import 'otp_resend_timer.dart';
 import 'otp_slots_input.dart';
 

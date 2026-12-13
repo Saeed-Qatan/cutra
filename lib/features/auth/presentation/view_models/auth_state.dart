@@ -1,4 +1,4 @@
-import '../../../../../core/errors/failures.dart';
+import '../../../../core/errors/failures.dart';
 
 /// Presentation state for the Login form submission and feedback.
 class LoginState {
@@ -24,4 +24,16 @@ class RegisterState {
     this.isSuccess = false,
     this.failure,
   });
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RegisterState &&
+          runtimeType == other.runtimeType &&
+          isSubmitting == other.isSubmitting &&
+          isSuccess == other.isSuccess &&
+          failure == other.failure;
+
+  @override
+  int get hashCode => Object.hash(isSubmitting, isSuccess, failure);
 }

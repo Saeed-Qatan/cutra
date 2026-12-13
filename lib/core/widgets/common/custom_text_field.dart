@@ -15,6 +15,7 @@ class CustomTextField extends StatefulWidget {
   final bool enabled;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
+  final TextDirection? textDirection;
   final Iterable<String>? autofillHints;
   final String? Function(String?)? validator;
   final ValueChanged<String>? onFieldSubmitted;
@@ -31,6 +32,7 @@ class CustomTextField extends StatefulWidget {
     this.enabled = true,
     this.keyboardType,
     this.textInputAction,
+    this.textDirection,
     this.autofillHints,
     this.validator,
     this.onFieldSubmitted,
@@ -73,6 +75,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
             obscureText: widget.isPassword && !_showPassword,
             keyboardType: widget.keyboardType,
             textInputAction: widget.textInputAction,
+            textDirection: widget.textDirection,
             autofillHints: widget.autofillHints,
             validator: widget.validator,
             onFieldSubmitted: widget.onFieldSubmitted,

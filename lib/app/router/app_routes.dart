@@ -14,4 +14,7 @@ abstract class AppRoutes {
 
   /// OTP code verification screen
   static const String otpVerification = '/otp-verification';
+
+  /// Workshop registration verification status screen (pending / rejected)
+  static const String registrationStatus = '/registration-status';
 }

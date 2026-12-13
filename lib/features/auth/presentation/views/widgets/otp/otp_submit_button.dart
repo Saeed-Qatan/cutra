@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../../core/constants/colors.dart';
-import '../../../view_models/otp_verification_view_model.dart';
+import '../../../../providers/auth_providers.dart';
 
 /// Primary submit button for confirming the entered OTP code.
 class OtpSubmitButton extends ConsumerWidget {
@@ -16,11 +16,14 @@ class OtpSubmitButton extends ConsumerWidget {
     final isSubmitting = ref.watch(
       otpVerificationNotifierProvider.select((s) => s.isSubmitting),
     );
+    final isBusy = ref.watch(
+      otpVerificationNotifierProvider.select((s) => s.isBusy),
+    );
 
     return SizedBox(
       height: 48,
       child: ElevatedButton(
-        onPressed: (isComplete && !isSubmitting)
+        onPressed: (isComplete && !isBusy)
             ? () => ref.read(otpVerificationNotifierProvider.notifier).submit()
             : null,
         style: ElevatedButton.styleFrom(

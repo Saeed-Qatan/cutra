@@ -172,7 +172,11 @@ class _OtpSlotsInputState extends State<OtpSlotsInput> {
                   widget.onCodeChanged(value);
                 }
               },
-              onCompleted: (_) => widget.onCompleted?.call(),
+              onCompleted: (_) {
+                if (widget.enabled) {
+                  widget.onCompleted?.call();
+                }
+              },
             ),
           ),
         ),

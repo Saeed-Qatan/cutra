@@ -4,17 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'otp_verification_state.dart';
 
-/// Provider exposing the [OtpVerificationViewModel] for OTP screens.
-final otpVerificationNotifierProvider =
-    NotifierProvider.autoDispose<
-      OtpVerificationViewModel,
-      OtpVerificationState
-    >(OtpVerificationViewModel.new);
-
-/// Backward-compatible alias for the legacy provider name.
-@Deprecated('Use otpVerificationNotifierProvider instead')
-final otpVerificationViewModelProvider = otpVerificationNotifierProvider;
-
 /// Manages OTP verification input, countdown timer, and submission flow.
 class OtpVerificationViewModel extends Notifier<OtpVerificationState> {
   static const String demoCode = '123456';
@@ -35,6 +24,7 @@ class OtpVerificationViewModel extends Notifier<OtpVerificationState> {
 
   /// Updates the entire code directly (e.g. from system autofill or controller).
   void setCode(String code) {
+    if (state.isBusy || state.isSuccess) return;
     final sanitized = code.replaceAll(RegExp(r'\D'), '');
     final trimmed = sanitized.length > OtpVerificationState.maxDigits
         ? sanitized.substring(0, OtpVerificationState.maxDigits)
@@ -50,9 +40,19 @@ class OtpVerificationViewModel extends Notifier<OtpVerificationState> {
 
   /// Submits the 6-digit OTP code for verification.
   Future<void> submit() async {
-    if (!state.isComplete || state.isSubmitting) return;
+    if (!state.isComplete || state.isBusy || state.isSuccess) return;
+    if (state.resendCountdown <= 0) {
+      state = state.copyWith(
+        error: 'انتهت صلاحية الرمز. يرجى إعادة المحاولة.',
+      );
+      return;
+    }
 
-    state = state.copyWith(isSubmitting: true, clearError: true);
+    state = state.copyWith(
+      isSubmitting: true,
+      clearError: true,
+      resendSuccess: false,
+    );
 
     // Local preview only. Replace with the recovery API when its contract exists.
     await Future.delayed(const Duration(milliseconds: 900));
@@ -73,14 +73,23 @@ class OtpVerificationViewModel extends Notifier<OtpVerificationState> {
   Future<void> resendCode() async {
     if (!state.canResend) return;
 
-    state = state.copyWith(isSubmitting: true, clearError: true, code: '');
+    state = state.copyWith(
+      isResending: true,
+      clearError: true,
+      resendSuccess: false,
+      code: '',
+    );
 
     // Local preview only; no message is sent until the recovery API exists.
     await Future.delayed(const Duration(milliseconds: 600));
 
     if (!_active) return;
 
-    state = state.copyWith(isSubmitting: false, resendCountdown: 105);
+    state = state.copyWith(
+      isResending: false,
+      resendCountdown: 105,
+      resendSuccess: true,
+    );
     _startCountdown();
   }
 

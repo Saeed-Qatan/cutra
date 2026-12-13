@@ -19,14 +19,16 @@ class _StatusDots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
-      children: const [
-        _Dot(color: Color(0xFF2F80ED)),
-        Gap(6),
-        _Dot(color: Color(0xFFE5E5E5)),
-        Gap(6),
-        _Dot(color: Color(0xFFE5E5E5)),
+      children: [
+        _Dot(color: colorScheme.primary),
+        const Gap(6),
+        _Dot(color: colorScheme.outlineVariant),
+        const Gap(6),
+        _Dot(color: colorScheme.outlineVariant),
       ],
     );
   }
@@ -52,14 +54,16 @@ class _TechnicalDescription extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Text(
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Text(
       'أداة هندسية لتقطيع الزجاج',
       textAlign: TextAlign.center,
       style: TextStyle(
         fontFamily: 'IBMPlexSansArabic',
         fontSize: 11,
         fontWeight: FontWeight.w500,
-        color: Color(0xFF8E8E8E),
+        color: colorScheme.onSurfaceVariant,
         letterSpacing: 0.2,
       ),
     );

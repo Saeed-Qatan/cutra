@@ -1,23 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../../core/errors/failures.dart';
-import '../../../../../core/utils/app_validators.dart';
+import '../../../../core/errors/failures.dart';
+import '../../../../core/utils/app_validators.dart';
 import '../../domain/models/auth_models.dart';
 import 'auth_state.dart';
 
 export 'auth_state.dart';
-
-/// Riverpod provider for transient login form state.
-final loginViewModelProvider =
-    NotifierProvider.autoDispose<LoginViewModel, LoginState>(
-      LoginViewModel.new,
-    );
-
-/// Riverpod provider for transient register form state.
-final registerViewModelProvider =
-    NotifierProvider.autoDispose<RegisterViewModel, RegisterState>(
-      RegisterViewModel.new,
-    );
 
 /// Manages local login form validation until backend integration is available.
 class LoginViewModel extends Notifier<LoginState> {
@@ -70,10 +58,11 @@ class RegisterViewModel extends Notifier<RegisterState> {
   Future<void> submit(RegisterModel request) async {
     if (state.isSubmitting || state.isSuccess) return;
 
+    final normalizedEmail = request.email.trim().toLowerCase();
     final validation =
         AppValidators.required('اسم الورشة')(request.workshopName) ??
         AppValidators.phone(request.phone) ??
-        AppValidators.email(request.email) ??
+        AppValidators.email(normalizedEmail) ??
         AppValidators.required('عنوان الورشة')(request.address) ??
         AppValidators.strongPassword(request.password) ??
         AppValidators.passwordConfirmation(

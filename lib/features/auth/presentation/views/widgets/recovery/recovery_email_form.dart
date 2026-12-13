@@ -9,14 +9,12 @@ import '../../../../../../core/utils/awesome_snackbar_extensions.dart';
 /// E-mail form matching the compact recovery design.
 class RecoveryEmailForm extends StatefulWidget {
   final bool isSubmitting;
-  final bool isSuccess;
   final String? error;
   final ValueChanged<String> onSubmit;
 
   const RecoveryEmailForm({
     super.key,
     required this.isSubmitting,
-    required this.isSuccess,
     this.error,
     required this.onSubmit,
   });

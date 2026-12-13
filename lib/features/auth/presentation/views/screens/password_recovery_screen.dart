@@ -7,7 +7,7 @@ import '../../../../../app/router/app_routes.dart';
 import '../../../../../core/constants/colors.dart';
 import '../../../../../core/theme/light_theme.dart';
 import '../../../../../core/utils/awesome_snackbar_extensions.dart';
-import '../../view_models/password_recovery_view_model.dart';
+import '../../../providers/auth_providers.dart';
 import '../widgets/common/grid_background_painter.dart';
 import '../widgets/common/technical_corner_marks.dart';
 import '../widgets/recovery/recovery_email_form.dart';
@@ -19,12 +19,18 @@ class PasswordRecoveryScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(passwordRecoveryViewModelProvider);
-    ref.listen(passwordRecoveryViewModelProvider, (previous, next) {
+    ref.listen(passwordRecoveryViewModelProvider, (previous, next) async {
       if (next.error != null && previous?.error != next.error) {
         context.showErrorSnackbar(next.error!);
       } else if (next.isSuccess && previous?.isSuccess != true) {
         context.showWarningSnackbar('معاينة محلية: لم يُرسل رمز فعلي');
-        context.push(AppRoutes.otpVerification, extra: next.recipientEmail);
+        await context.push(
+          AppRoutes.otpVerification,
+          extra: next.recipientEmail,
+        );
+        if (context.mounted) {
+          ref.read(passwordRecoveryViewModelProvider.notifier).reset();
+        }
       }
     });
 
@@ -75,7 +81,7 @@ class PasswordRecoveryScreen extends ConsumerWidget {
                                             ),
                                           ),
                                         ),
-                                        icon: const Icon(Icons.arrow_forward),
+                                        icon: const Icon(Icons.arrow_back),
                                         onPressed: () =>
                                             context.go(AppRoutes.login),
                                       ),
@@ -99,7 +105,6 @@ class PasswordRecoveryScreen extends ConsumerWidget {
                                   child: Center(
                                     child: RecoveryEmailForm(
                                       isSubmitting: state.isSubmitting,
-                                      isSuccess: state.isSuccess,
                                       error: state.error,
                                       onSubmit: (email) => ref
                                           .read(
@@ -116,7 +121,7 @@ class PasswordRecoveryScreen extends ConsumerWidget {
                                     onPressed: () =>
                                         context.go(AppRoutes.login),
                                     icon: const Icon(
-                                      Icons.arrow_forward,
+                                      Icons.arrow_back,
                                       size: 16,
                                     ),
                                     label: const Text('العودة لتسجيل الدخول'),

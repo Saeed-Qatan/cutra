@@ -29,6 +29,9 @@ class _LogoContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final isDark = colorScheme.brightness == Brightness.dark;
+
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -37,14 +40,16 @@ class _LogoContainer extends StatelessWidget {
           height: 96,
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: colorScheme.surfaceContainerLowest,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE5E5E5)),
-            boxShadow: const [
+            border: Border.all(color: colorScheme.outlineVariant),
+            boxShadow: [
               BoxShadow(
-                color: Color(0x0A000000),
+                color: colorScheme.shadow.withValues(
+                  alpha: isDark ? 0.32 : 0.04,
+                ),
                 blurRadius: 4,
-                offset: Offset(0, 2),
+                offset: const Offset(0, 2),
               ),
             ],
           ),
@@ -68,11 +73,13 @@ class _AccentDot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Container(
       width: 6,
       height: 6,
-      decoration: const BoxDecoration(
-        color: Color(0xFF2F80ED),
+      decoration: BoxDecoration(
+        color: colorScheme.primary,
         shape: BoxShape.circle,
       ),
     );
@@ -84,7 +91,9 @@ class _BrandTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Directionality(
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Directionality(
       textDirection: TextDirection.ltr,
       child: Text(
         'Cutra',
@@ -93,7 +102,7 @@ class _BrandTitle extends StatelessWidget {
           fontSize: 36,
           fontWeight: FontWeight.w800,
           letterSpacing: -1.08,
-          color: Color(0xFF111111),
+          color: colorScheme.onSurface,
           height: 1.0,
         ),
       ),
@@ -106,11 +115,13 @@ class _PrecisionDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Container(
       width: 32,
       height: 2,
       decoration: BoxDecoration(
-        color: const Color(0x1A111111),
+        color: colorScheme.onSurface.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(1),
       ),
     );
@@ -122,14 +133,16 @@ class _ArabicTagline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Text(
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Text(
       'دقة في كل قطعة',
       textAlign: TextAlign.center,
       style: TextStyle(
         fontFamily: 'IBMPlexSansArabic',
         fontSize: 15,
         fontWeight: FontWeight.w400,
-        color: Color(0xFF666666),
+        color: colorScheme.onSurfaceVariant,
         height: 1.3,
       ),
     );

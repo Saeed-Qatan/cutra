@@ -16,11 +16,10 @@ class OtpInfoCard extends StatelessWidget {
   });
 
   String get _maskedRecipient {
-    final parts = recipientEmail.split('@');
+    final trimmed = recipientEmail.trim();
+    final parts = trimmed.split('@');
     if (parts.length != 2 || parts.first.isEmpty || parts.last.isEmpty) {
-      return recipientEmail.isEmpty
-          ? 'البريد الإلكتروني المدخل'
-          : recipientEmail;
+      return trimmed.isEmpty ? 'البريد الإلكتروني المدخل' : trimmed;
     }
     return '${parts.first[0]}•••@${parts.last}';
   }
@@ -66,12 +65,25 @@ class OtpInfoCard extends StatelessWidget {
                 const Gutter.custom(size: 6),
                 const SizedBox(
                   width: 290,
-                  child: Text(
-                    'هذه معاينة محلية ولم يُرسل رمز فعلي. استخدم الرمز 123456:',
+                  child: Text.rich(
+                    TextSpan(
+                      text:
+                          'هذه معاينة محلية ولم يُرسل رمز فعلي.\nاستخدم الرمز: ',
+                      children: [
+                        TextSpan(
+                          text: '123456',
+                          style: TextStyle(
+                            fontFamily: 'Manrope',
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ],
+                    ),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 13,
-                      height: 1.5,
+                      height: 1.6,
                       color: AppColors.onSurfaceMuted,
                     ),
                   ),

@@ -6,16 +6,17 @@ class SplashHeaderBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const textStyle = TextStyle(
+    final colorScheme = Theme.of(context).colorScheme;
+    final textStyle = TextStyle(
       fontSize: 12,
       fontFamily: 'IBMPlexSans',
       fontWeight: FontWeight.w500,
       letterSpacing: 2.0,
-      color: Color(0xFF666666),
+      color: colorScheme.onSurfaceVariant,
     );
 
-    return const Padding(
-      padding: EdgeInsets.only(top: 8.0),
+    return Padding(
+      padding: const EdgeInsets.only(top: 8.0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [

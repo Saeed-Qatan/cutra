@@ -3,7 +3,7 @@ import 'package:flutter_gutter/flutter_gutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../../core/constants/colors.dart';
-import '../../../view_models/otp_verification_view_model.dart';
+import '../../../../providers/auth_providers.dart';
 
 /// Renders the countdown timer and reactive resend code action with isolated state rebuilds.
 class OtpResendTimer extends ConsumerWidget {

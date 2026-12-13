@@ -5,8 +5,10 @@ import '../../features/auth/presentation/views/screens/login_screen.dart';
 import '../../features/auth/presentation/views/screens/otp_verification_screen.dart';
 import '../../features/auth/presentation/views/screens/password_recovery_screen.dart';
 import '../../features/auth/presentation/views/screens/register_screen.dart';
-import '../../features/auth/presentation/splash/view_models/splash_view_model.dart';
+import '../../features/auth/presentation/views/screens/registration_status_screen.dart';
+import '../../features/auth/presentation/view_models/registration_status_state.dart';
 import '../../features/auth/presentation/splash/views/screens/splash_screen.dart';
+import '../../features/auth/providers/auth_providers.dart';
 import 'app_routes.dart';
 
 final goRouterProvider = Provider<GoRouter>((ref) {
@@ -26,8 +28,21 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.otpVerification,
-        builder: (_, state) =>
-            OtpVerificationScreen(recipientEmail: state.extra as String? ?? ''),
+        builder: (_, state) => OtpVerificationScreen(
+          recipientEmail: switch (state.extra) {
+            final String email => email,
+            _ => '',
+          },
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.registrationStatus,
+        builder: (_, state) => RegistrationStatusScreen(
+          initialStatus: switch (state.extra) {
+            final RegistrationStatusType status => status,
+            _ => null,
+          },
+        ),
       ),
     ],
     redirect: (_, state) {
@@ -38,7 +53,8 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       }
       if (state.matchedLocation == AppRoutes.register ||
           state.matchedLocation == AppRoutes.passwordRecovery ||
-          state.matchedLocation == AppRoutes.otpVerification) {
+          state.matchedLocation == AppRoutes.otpVerification ||
+          state.matchedLocation == AppRoutes.registrationStatus) {
         return null;
       }
       return state.matchedLocation == AppRoutes.login ? null : AppRoutes.login;

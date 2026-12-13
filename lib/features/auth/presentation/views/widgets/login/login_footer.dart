@@ -12,10 +12,11 @@ class LoginFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.only(top: 12, bottom: 8),
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: Color(0xFFE5E5E5))),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: colors.outlineVariant)),
       ),
       child: Column(
         children: [
@@ -26,14 +27,14 @@ class LoginFooter extends StatelessWidget {
               Text(
                 'ليس لديك حساب؟',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: const Color(0xFF666666),
+                  color: colors.onSurfaceVariant,
                   fontSize: 13,
                 ),
               ),
               TextButton(
                 onPressed: onRegisterTap,
                 style: TextButton.styleFrom(
-                  foregroundColor: const Color(0xFF2F80ED),
+                  foregroundColor: colors.primary,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 6,
                     vertical: 2,
@@ -50,14 +51,14 @@ class LoginFooter extends StatelessWidget {
             ],
           ),
           const Gap(4),
-          const Directionality(
+          Directionality(
             textDirection: TextDirection.ltr,
             child: Text(
               'PRECISION ENGINE  ·  SAAS',
               style: TextStyle(
                 fontFamily: 'monospace',
                 fontSize: 11,
-                color: Color(0xFF8E8E8E),
+                color: colors.onSurfaceVariant,
               ),
             ),
           ),

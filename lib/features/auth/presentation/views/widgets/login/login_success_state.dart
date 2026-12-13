@@ -8,10 +8,7 @@ class LoginSuccessState extends StatelessWidget {
   /// Called when the user taps the reset button.
   final VoidCallback? onReset;
 
-  /// Optional error message to display below the success content.
-  final String? errorMessage;
-
-  const LoginSuccessState({super.key, this.onReset, this.errorMessage});
+  const LoginSuccessState({super.key, this.onReset});
 
   @override
   Widget build(BuildContext context) {
@@ -20,23 +17,26 @@ class LoginSuccessState extends StatelessWidget {
         const Icon(
           Icons.check_circle_outline,
           size: 42,
-          color: AppColors.primary,
+          color: AppColors.success,
         ),
         const Gap(12),
-        const Text(
+        Text(
           'اكتمل التحقق من البيانات محليًا',
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w600,
-            color: AppColors.ink,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
         const Gap(8),
-        const Text(
+        Text(
           'لم يتم تسجيل الدخول إلى الخادم بعد',
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 13, color: AppColors.onSurfaceMuted),
+          style: TextStyle(
+            fontSize: 13,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
         const Gap(16),
         TextButton.icon(
@@ -44,13 +44,6 @@ class LoginSuccessState extends StatelessWidget {
           icon: const Icon(Icons.arrow_back),
           label: const Text('العودة لنموذج الدخول'),
         ),
-        if (errorMessage != null) ...[
-          const Gap(8),
-          Text(
-            errorMessage!,
-            style: TextStyle(color: Theme.of(context).colorScheme.error),
-          ),
-        ],
       ],
     );
   }

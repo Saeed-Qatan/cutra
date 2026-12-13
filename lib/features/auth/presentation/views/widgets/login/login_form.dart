@@ -10,14 +10,12 @@ import '../../../../domain/models/auth_models.dart';
 /// Presentation form specific to user login with validation and submission feedback.
 class LoginForm extends StatefulWidget {
   final bool isSubmitting;
-  final String? errorMessage;
   final Future<void> Function(LoginModel credentials) onSubmit;
   final VoidCallback onForgotPassword;
 
   const LoginForm({
     super.key,
     required this.isSubmitting,
-    this.errorMessage,
     required this.onSubmit,
     required this.onForgotPassword,
   });
@@ -56,7 +54,7 @@ class _LoginFormState extends State<LoginForm> {
             Text(
               'سجّل الدخول للوصول إلى أدوات التقطيع الخاصة بورشتك',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: const Color(0xFF666666),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
                 height: 1.6,
               ),
             ),
@@ -68,6 +66,7 @@ class _LoginFormState extends State<LoginForm> {
               enabled: !widget.isSubmitting,
               controller: _emailController,
               keyboardType: TextInputType.emailAddress,
+              textDirection: TextDirection.ltr,
               textInputAction: TextInputAction.next,
               autofillHints: const [
                 AutofillHints.username,
@@ -93,7 +92,9 @@ class _LoginFormState extends State<LoginForm> {
               child: TextButton(
                 onPressed: widget.isSubmitting ? null : widget.onForgotPassword,
                 style: TextButton.styleFrom(
-                  foregroundColor: const Color(0xFF666666),
+                  foregroundColor: Theme.of(
+                    context,
+                  ).colorScheme.onSurfaceVariant,
                 ),
                 child: const Text(
                   'نسيت كلمة المرور؟',
@@ -101,13 +102,6 @@ class _LoginFormState extends State<LoginForm> {
                 ),
               ),
             ),
-            if (widget.errorMessage != null) ...[
-              const Gap(12),
-              Text(
-                widget.errorMessage!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-            ],
             const Gap(8),
             CustomButton(
               text: 'التحقق من بيانات الدخول',

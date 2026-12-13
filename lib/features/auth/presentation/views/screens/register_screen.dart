@@ -7,13 +7,13 @@ import '../../../../../app/router/app_routes.dart';
 import '../../../../../core/constants/colors.dart';
 import '../../../../../core/theme/light_theme.dart';
 import '../../../../../core/utils/awesome_snackbar_extensions.dart';
-import '../../view_models/auth_view_model.dart';
+import '../../../providers/auth_providers.dart';
+import '../../view_models/registration_status_state.dart';
 import '../widgets/common/grid_background_painter.dart';
 import '../widgets/common/technical_corner_marks.dart';
 import '../widgets/register/register_footer.dart';
 import '../widgets/register/register_form.dart';
 import '../widgets/register/register_header.dart';
-import '../widgets/register/register_success_state.dart';
 
 /// Screen coordinating the workshop registration workflow.
 class RegisterScreen extends ConsumerWidget {
@@ -21,12 +21,21 @@ class RegisterScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(registerViewModelProvider);
+    final isSubmitting = ref.watch(
+      registerViewModelProvider.select((s) => s.isSubmitting),
+    );
+    final errorMessage = ref.watch(
+      registerViewModelProvider.select((s) => s.failure?.message),
+    );
     ref.listen(registerViewModelProvider, (previous, next) {
       if (next.failure != null && previous?.failure != next.failure) {
         context.showErrorSnackbar(next.failure!.message);
       } else if (next.isSuccess && previous?.isSuccess != true) {
-        context.showSuccessSnackbar('اكتمل التحقق من بيانات الورشة محليًا');
+        context.showSuccessSnackbar('تم استلام طلب تسجيل الورشة محليًا');
+        context.go(
+          AppRoutes.registrationStatus,
+          extra: RegistrationStatusType.pending,
+        );
       }
     });
 
@@ -39,19 +48,27 @@ class RegisterScreen extends ConsumerWidget {
         appBar: AppBar(
           backgroundColor: AppColors.white,
           surfaceTintColor: Colors.transparent,
+          scrolledUnderElevation: 0,
           elevation: 0,
           automaticallyImplyLeading: false,
           leading: IconButton(
             tooltip: 'العودة إلى تسجيل الدخول',
-            icon: const Icon(Icons.arrow_forward),
+            icon: const Icon(Icons.arrow_back),
             onPressed: () => context.go(AppRoutes.login),
+          ),
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(1),
+            child: Container(
+              height: 1,
+              color: AppColors.outline.withAlpha(60),
+            ),
           ),
         ),
         body: Stack(
           children: [
             const Positioned.fill(
               child: CustomPaint(
-                painter: GridBackgroundPainter(color: Color(0xFFF0F0F0)),
+                painter: GridBackgroundPainter(color: Color(0x0900439B)),
               ),
             ),
             const TechnicalCornerMarks(),
@@ -81,28 +98,13 @@ class RegisterScreen extends ConsumerWidget {
                               children: [
                                 const RegisterHeader(),
                                 const Gap(14),
-                                Offstage(
-                                  offstage: state.isSuccess,
-                                  child: RegisterForm(
-                                    isSubmitting: state.isSubmitting,
-                                    errorMessage: state.failure?.message,
-                                    onSubmit: ref
-                                        .read(
-                                          registerViewModelProvider.notifier,
-                                        )
-                                        .submit,
-                                  ),
+                                RegisterForm(
+                                  isSubmitting: isSubmitting,
+                                  errorMessage: errorMessage,
+                                  onSubmit: ref
+                                      .read(registerViewModelProvider.notifier)
+                                      .submit,
                                 ),
-                                if (state.isSuccess)
-                                  RegisterSuccessState(
-                                    onEditTap: () => ref
-                                        .read(
-                                          registerViewModelProvider.notifier,
-                                        )
-                                        .reset(),
-                                    onLoginTap: () =>
-                                        context.go(AppRoutes.login),
-                                  ),
                               ],
                             ),
                             const Gap(36),
